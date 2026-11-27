@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SAT Practice Test</title>
+    <style>
+      :root {
+        --bg: #eef1f6;
+        --card: #fff;
+        --tx: #18202f;
+        --mu: #5d6779;
+        --ac: #1d4ed8;
+        --bd: #cfd6e2;
+        --ok: #16794a;
+        --bad: #b42318;
+        --fl: #d97706;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10131a;
+          --card: #1a1f2b;
+          --tx: #e9ecf3;
+          --mu: #9aa5ba;
+          --ac: #7aa2ff;
+          --bd: #323a4d;
+          --ok: #4cc38a;
+          --bad: #ff8a7a;
+          --fl: #f5b042;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          17px/1.55 Georgia,
+          "Times New Roman",
+          serif;
+        background: var(--bg);
+        color: var(--tx);
+      }
+      #root {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 22px;
+        margin: 14px 0;
+      }
+      h1 {
+        font-size: 1.7rem;
+        margin: 0.2em 0;
+      }
+      h2 {
+        margin: 0.2em 0;
+      }
+      .mu {
+        color: var(--mu);
+      }
+      .ok {
+        color: var(--ok);
+      }
+      .bad {
+        color: var(--bad);
+      }
+      button {
+        font:
+          600 15px system-ui,
+          sans-serif;
+        background: var(--ac);
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 18px;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--fl);
+        outline-offset: 2px;
+      }
+      button.g {
+        background: transparent;
+        color: var(--ac);
+        border: 1px solid var(--bd);
+      }
+      button.g.on {
+        color: var(--fl);
+        border-color: var(--fl);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      input {
+        font:
+          16px system-ui,
+          sans-serif;
+        width: 100%;
+        padding: 11px;
+        margin: 6px 0;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--tx);
+      }
+      .row,
+      .bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .bar {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-family: system-ui, sans-serif;
+      }
+      .ps {
+        white-space: pre-line;
+        border-left: 4px solid var(--ac);
+        padding: 4px 14px;
+        margin: 12px 0;
+        background: var(--bg);
+      }
+      .opt {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: var(--card);
+        color: var(--tx);
+        border: 1.5px solid var(--bd);
+        margin: 8px 0;
+        font:
+          400 16px Georgia,
+          serif;
+      }
+      .opt.sel {
+        border-color: var(--ac);
+        background: var(--bg);
+        box-shadow: inset 0 0 0 1px var(--ac);
+      }
+      .nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 10px 0;
+      }
+      .dot {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        background: var(--card);
+        color: var(--tx);
+        border: 1.5px dashed var(--bd);
+      }
+      .dot.an {
+        border-style: solid;
+        background: var(--ac);
+        color: #fff;
+      }
+      .dot.cu {
+        outline: 2px solid var(--tx);
+      }
+      .dot.fg {
+        border-color: var(--fl);
+        border-style: solid;
+        box-shadow: 0 -4px 0 var(--fl);
+      }
+      .cw {
+        position: fixed;
+        right: 12px;
+        bottom: 12px;
+        width: min(430px, 92vw);
+        height: 480px;
+        z-index: 9;
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+      }
+      .hide {
+        display: none;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: system-ui, sans-serif;
+        font-size: 15px;
+      }
+      td {
+        padding: 6px 4px;
+        border-bottom: 1px solid var(--bd);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      const $ = (i) => document.getElementById(i),
+        e = (s) =>
+          String(s ?? "").replace(
+            /[&<>"]/g,
+            (c) =>
+              ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+          );
+      const API =
+          "https://script.google.com/macros/s/AKfycby5a2n20_-5hrAj6Ezmgk2CQe47D1DTIIesEJHruGKwaHzV1BfD6IwohSD1aQtv-w/exec",
+        F = location.search.includes("fast") ? 0.05 : 1,
+        DEMOMODE = API.startsWith("PASTE");
+      const ST = [
+          ["RW", 1, 32],
+          ["RW", 2, 32],
+          ["Math", 1, 35],
+          ["Math", 2, 35],
+        ],
+        NAME = { RW: "Reading and Writing", Math: "Math" },
+        R = $("root");
+      let user,
+        hash,
+        Q = [],
+        A = {},
+        FL = {},
+        si = 0,
+        qi = 0,
+        left = 0,
+        iv,
+        tabs = 0,
+        spent = 0,
+        run = 0,
+        hid = 0,
+        RES;
+      const K =
+        "id,section,module,domain,passage,question,A,B,C,D,answer".split(",");
+      const DEMO = [
+        [
+          1,
+          "RW",
+          1,
+          "Craft and Structure",
+          "The botanist's findings were initially met with ______; many colleagues doubted that the rare orchid could survive outside its native habitat.",
+          "Which choice completes the text with the most logical and precise word or phrase?",
+          "skepticism",
+          "enthusiasm",
+          "indifference",
+          "gratitude",
+          "A",
+        ],
+        [
+          2,
+          "RW",
+          1,
+          "Standard English Conventions",
+          "The museum's new exhibit, which features paintings from the 1800s, ______ visitors from around the world.",
+          "Which choice completes the text so that it conforms to the conventions of Standard English?",
+          "attract",
+          "attracts",
+          "have attracted",
+          "attracting",
+          "B",
+        ],
+        [
+          3,
+          "RW",
+          2,
+          "Information and Ideas",
+          "Researchers tracking monarch butterflies found that individuals tagged in Canada in September were recovered in central Mexico by November.",
+          "Which choice best states the main idea of the text?",
+          "Monarchs prefer Mexico's climate.",
+          "Monarchs can migrate very long distances in a few months.",
+          "Tagging harms butterflies.",
+          "Monarchs live only in Canada.",
+          "B",
+        ],
+        [
+          4,
+          "RW",
+          2,
+          "Expression of Ideas",
+          "Solar panels have become far cheaper over the past decade. ______ many homeowners who once found them too costly now install them.",
+          "Which choice completes the text with the most logical transition?",
+          "However,",
+          "As a result,",
+          "For example,",
+          "In contrast,",
+          "B",
+        ],
+        [
+          5,
+          "Math",
+          1,
+          "Algebra",
+          "",
+          "If 3x + 7 = 25, what is the value of x?",
+          "4",
+          "6",
+          "8",
+          "11",
+          "B",
+        ],
+        [
+          6,
+          "Math",
+          1,
+          "Problem-Solving and Data Analysis",
+          "",
+          "A store sells notebooks for $4 each. Lena buys 6 notebooks and pays with a $50 bill. How many dollars of change should she receive?",
+          "",
+          "",
+          "",
+          "",
+          "26",
+        ],
+        [
+          7,
+          "Math",
+          2,
+          "Geometry and Trigonometry",
+          "",
+          "A rectangle has a length of 12 and a width of 5. What is the length of its diagonal?",
+          "13",
+          "15",
+          "17",
+          "60",
+          "A",
+        ],
+        [
+          8,
+          "Math",
+          2,
+          "Advanced Math",
+          "",
+          "What is the positive solution to x² − 5x − 14 = 0?",
+          "",
+          "",
+          "",
+          "",
+          "7",
+        ],
+      ].map((r) => Object.fromEntries(K.map((k, i) => [k, r[i]])));
+      const H = async (s) =>
+        [
+          ...new Uint8Array(
+            await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)),
+          ),
+        ]
+          .map((x) => x.toString(16).padStart(2, "0"))
+          .join("");
+      async function api(a, d = {}) {
+        if (DEMOMODE) return { demo: 1, ok: 1 };
+        try {
+          return await (
+            await fetch(API, {
+              method: "POST",
+              body: JSON.stringify({ action: a, username: user, hash, ...d }),
+            })
+          ).json();
+        } catch (x) {
+          return { ok: 0, error: "Network error" };
+        }
+      }
+      const fmt = (s) =>
+        Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+      function login() {
+        R.innerHTML = `<div class=card><h1>SAT Practice Test</h1><p class=mu>Log in to start your test.</p><input id=u placeholder=Username autocomplete=username><input id=p type=password placeholder=Password autocomplete=current-password><div class=row><button onclick="auth('login')">Log in</button><button class=g onclick="auth('register')">Create account</button></div><p id=m class=bad></p></div>`;
+      }
+      async function auth(a) {
+        const u = $("u").value.trim(),
+          p = $("p").value;
+        if (!u || !p)
+          return ($("m").textContent = "Enter a username and a password.");
+        user = u;
+        hash = await H(u.toLowerCase() + ":" + p);
+        $("m").textContent = "Please wait…";
+        let r = await api(a);
+        if (r.ok && a == "register") r = await api("login");
+        if (!r.ok)
+          return ($("m").textContent = r.error || "Something went wrong.");
+        intro();
+      }
+      function intro() {
+        R.innerHTML = `<div class=card><h1>Welcome, ${e(user)}</h1>${DEMOMODE ? "<p class=bad>Demo mode: results are not saved.</p>" : ""}<ul><li>Reading and Writing: 2 modules, 32 minutes each</li><li>10-minute break</li><li>Math: 2 modules, 35 minutes each, with a Desmos calculator</li></ul><p class=mu>Move freely inside a module. You cannot return to a finished module. Leaving this tab is recorded.</p><button onclick=start()>Start test</button></div>`;
+      }
+      async function start() {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+        const r = await api("questions");
+        Q = (r.questions?.length ? r.questions : DEMO).map((q) => ({
+          ...q,
+          module: +q.module,
+        }));
+        A = {};
+        FL = {};
+        si = 0;
+        spent = 0;
+        tabs = 0;
+        run = 1;
+        mod();
+      }
+      const cur = () =>
+        Q.filter((q) => q.section == ST[si][0] && q.module == ST[si][1]);
+      function mod() {
+        const [s, m, t] = ST[si];
+        qi = 0;
+        left = Math.round(t * 60 * F);
+        R.innerHTML = `<div class=bar><b>${NAME[s]}, Module ${m}</b><span><button class=g onclick=tg()>Hide timer</button> <b id=tm></b></span>${s == "Math" ? "<button class=g onclick=calc()>Calculator</button>" : ""}</div><div id=bd></div><div id=ft></div><div id=cw></div>`;
+        clearInterval(iv);
+        iv = setInterval(() => {
+          left--;
+          tick();
+          if (left <= 0) endMod();
+        }, 1000);
+        tick();
+        show();
+      }
+      function tick() {
+        $("tm").textContent = hid ? "" : fmt(left);
+      }
+      function tg() {
+        hid = !hid;
+        tick();
+      }
+      function show() {
+        const qs = cur(),
+          q = qs[qi],
+          o = ["A", "B", "C", "D"].filter(
+            (k) => q[k] !== undefined && q[k] !== "",
+          );
+        $("bd").innerHTML =
+          `<div class=card><div class=row><b>Question ${qi + 1} of ${qs.length}</b><button class="g ${FL[q.id] ? "on" : ""}" onclick=fl()>${FL[q.id] ? "Flagged for review" : "Flag for review"}</button></div>${q.passage ? `<div class=ps>${e(q.passage)}</div>` : ""}<p><b>${e(q.question)}</b></p>${o.length ? o.map((k) => `<button class="opt ${A[q.id] == k ? "sel" : ""}" onclick="pick('${k}')"><b>${k}.</b> ${e(q[k])}</button>`).join("") : `<input id=sp value="${e(A[q.id] || "")}" oninput="A[cur()[qi].id]=this.value" placeholder="Type your answer (e.g. 12, 3/4, 0.5)">`}</div>`;
+        $("ft").innerHTML =
+          `<div class=nav>${qs.map((x, i) => `<button class="dot ${i == qi ? "cu" : ""} ${A[x.id] ? "an" : ""} ${FL[x.id] ? "fg" : ""}" onclick="qi=${i};show()">${i + 1}</button>`).join("")}</div><div class=row><button class=g ${qi ? "" : "disabled"} onclick="qi--;show()">Back</button>${qi < qs.length - 1 ? `<button onclick="qi++;show()">Next</button>` : `<button onclick=sub()>Submit module</button>`}</div>`;
+      }
+      function pick(k) {
+        A[cur()[qi].id] = k;
+        show();
+      }
+      function fl() {
+        const id = cur()[qi].id;
+        FL[id] = !FL[id];
+        show();
+      }
+      function sub() {
+        const u = cur().filter((q) => !A[q.id]).length;
+        if (
+          confirm(
+            u
+              ? u + " question(s) unanswered. Submit this module?"
+              : "Submit this module? You cannot come back.",
+          )
+        )
+          endMod();
+      }
+      function endMod() {
+        clearInterval(iv);
+        spent += ST[si][2] * 60 * F - Math.max(left, 0);
+        si++;
+        si == 2 ? brk() : si == 4 ? finish() : mod();
+      }
+      function calc() {
+        const c = $("cw");
+        if (c.innerHTML) {
+          c.classList.toggle("hide");
+          return;
+        }
+        c.className = "cw";
+        c.innerHTML = '<div id=dc style="height:100%"></div>';
+        const go = () => Desmos.GraphingCalculator($("dc"));
+        if (window.Desmos) return go();
+        const s = document.createElement("script");
+        s.src =
+          "https://www.desmos.com/api/v1.11/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6";
+        s.onload = go;
+        document.head.append(s);
+      }
+      function brk() {
+        left = Math.round(600 * F);
+        R.innerHTML = `<div class=card><h1>Break</h1><p>Math starts when the timer ends.</p><h2 id=tm>${fmt(left)}</h2><button onclick=endBrk()>Skip break</button></div>`;
+        iv = setInterval(() => {
+          left--;
+          $("tm").textContent = fmt(left);
+          if (left <= 0) endBrk();
+        }, 1000);
+      }
+      function endBrk() {
+        clearInterval(iv);
+        mod();
+      }
+      const n = (s) => {
+        const p = s.replace(/\s/g, "").split("/");
+        return p.length == 2 ? p[0] / p[1] : +s;
+      };
+      const ok = (q) => {
+        const a = String(A[q.id] ?? "")
+          .trim()
+          .toLowerCase();
+        return a
+          ? +String(q.answer)
+              .toLowerCase()
+              .split("|")
+              .some((x) => {
+                x = x.trim();
+                return x == a || Math.abs(n(x) - n(a)) < 1e-6;
+              })
+          : 0;
+      };
+      function finish() {
+        run = 0;
+        document.exitFullscreen?.().catch(() => {});
+        const S = { RW: [0, 0], Math: [0, 0] },
+          D = {};
+        Q.forEach((q) => {
+          const c = ok(q),
+            s = S[q.section],
+            d = D[q.domain] || (D[q.domain] = [0, 0]);
+          s[1]++;
+          d[1]++;
+          s[0] += c;
+          d[0] += c;
+        });
+        const sc = (k) =>
+            200 + (S[k][1] ? Math.round((60 * S[k][0]) / S[k][1]) * 10 : 0),
+          c = S.RW[0] + S.Math[0],
+          t = S.RW[1] + S.Math[1];
+        RES = {
+          rw_correct: S.RW[0],
+          rw_total: S.RW[1],
+          math_correct: S.Math[0],
+          math_total: S.Math[1],
+          correct: c,
+          wrong: t - c,
+          rw_score: sc("RW"),
+          math_score: sc("Math"),
+          total_score: sc("RW") + sc("Math"),
+          time_spent_sec: Math.round(spent / F),
+          tab_switches: tabs,
+          domains: JSON.stringify(D),
+        };
+        R.innerHTML = `<div class=card><h1>${RES.total_score} <span class=mu style="font-size:1rem">out of 1600 (estimate)</span></h1><p>Reading and Writing: <b>${RES.rw_score}</b> &nbsp; Math: <b>${RES.math_score}</b></p><p><b class=ok>${c} correct</b> &nbsp; <b class=bad>${RES.wrong} incorrect or unanswered</b> &nbsp; <span class=mu>Time: ${fmt(RES.time_spent_sec)}</span></p><table>${Object.entries(
+          D,
+        )
+          .map(
+            ([k, v]) => `<tr><td>${e(k)}</td><td>${v[0]} / ${v[1]}</td></tr>`,
+          )
+          .join("")}</table><p id=sv class=mu></p></div>`;
+        save();
+      }
+      async function save() {
+        $("sv").textContent = "Saving your result…";
+        const x = await api("saveResult", { result: RES });
+        $("sv").innerHTML = x.demo
+          ? "Demo mode: result not saved."
+          : x.ok
+            ? "<span class=ok>Result saved.</span>"
+            : "<span class=bad>Could not save the result.</span> <button onclick=save()>Retry</button>";
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (run && document.hidden) tabs++;
+      });
+      addEventListener("beforeunload", (ev) => {
+        if (run) {
+          ev.preventDefault();
+          ev.returnValue = "";
+        }
+      });
+      login();
+    </script>
+  </body>
+</html>
