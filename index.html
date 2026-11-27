@@ -190,16 +190,6 @@
       .hide {
         display: none;
       }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        font-family: system-ui, sans-serif;
-        font-size: 15px;
-      }
-      td {
-        padding: 6px 4px;
-        border-bottom: 1px solid var(--bd);
-      }
     </style>
   </head>
   <body>
@@ -525,8 +515,9 @@
           s[0] += c;
           d[0] += c;
         });
+        // Estimated section score on a 0-800 scale: 0 correct = 0, all correct = 800.
         const sc = (k) =>
-            200 + (S[k][1] ? Math.round((60 * S[k][0]) / S[k][1]) * 10 : 0),
+            S[k][1] ? Math.round((800 * S[k][0]) / S[k][1] / 10) * 10 : 0,
           c = S.RW[0] + S.Math[0],
           t = S.RW[1] + S.Math[1];
         RES = {
@@ -543,23 +534,18 @@
           tab_switches: tabs,
           domains: JSON.stringify(D),
         };
-        R.innerHTML = `<div class=card><h1>${RES.total_score} <span class=mu style="font-size:1rem">out of 1600 (estimate)</span></h1><p>Reading and Writing: <b>${RES.rw_score}</b> &nbsp; Math: <b>${RES.math_score}</b></p><p><b class=ok>${c} correct</b> &nbsp; <b class=bad>${RES.wrong} incorrect or unanswered</b> &nbsp; <span class=mu>Time: ${fmt(RES.time_spent_sec)}</span></p><table>${Object.entries(
-          D,
-        )
-          .map(
-            ([k, v]) => `<tr><td>${e(k)}</td><td>${v[0]} / ${v[1]}</td></tr>`,
-          )
-          .join("")}</table><p id=sv class=mu></p></div>`;
+        // Results are saved but NOT shown to the student.
+        R.innerHTML = `<div class=card><h1>Test complete</h1><p>Thank you, ${e(user)}. Your answers have been submitted.</p><p id=sv class=mu></p></div>`;
         save();
       }
       async function save() {
-        $("sv").textContent = "Saving your result…";
+        $("sv").textContent = "Saving your answers…";
         const x = await api("saveResult", { result: RES });
         $("sv").innerHTML = x.demo
-          ? "Demo mode: result not saved."
+          ? "Demo mode: answers not saved."
           : x.ok
-            ? "<span class=ok>Result saved.</span>"
-            : "<span class=bad>Could not save the result.</span> <button onclick=save()>Retry</button>";
+            ? "<span class=ok>Your answers have been saved. You can close this page.</span>"
+            : "<span class=bad>Could not save your answers.</span> <button onclick=save()>Retry</button>";
       }
       document.addEventListener("visibilitychange", () => {
         if (run && document.hidden) tabs++;
